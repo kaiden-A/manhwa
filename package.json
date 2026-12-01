@@ -1,0 +1,17 @@
+{
+  "name": "manhwa-shelf",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Personal manhwa tracker: search, track, remember where you stopped.",
+  "scripts": {
+    "install:all": "npm --prefix client install && server\\.venv\\Scripts\\python.exe -m pip install -r server\\requirements.txt",
+    "dev": "concurrently -n api,web -c magenta,cyan \"npm:dev:api\" \"npm:dev:web\"",
+    "dev:api": "server\\.venv\\Scripts\\python.exe -m uvicorn app.main:app --host 127.0.0.1 --port 8000 --app-dir server",
+    "dev:web": "npm --prefix client run dev",
+    "build": "npm --prefix client run build",
+    "typecheck": "tsc --noEmit -p client"
+  },
+  "devDependencies": {
+    "concurrently": "^9.2.1"
+  }
+}

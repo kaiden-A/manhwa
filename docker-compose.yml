@@ -1,0 +1,23 @@
+# Optional: run Postgres locally instead of SQLite.
+#   docker compose up -d
+# then set in server/.env:
+#   DATABASE_URL=postgresql+psycopg://manhwa:manhwa@localhost:5432/manhwa
+services:
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: manhwa
+      POSTGRES_PASSWORD: manhwa
+      POSTGRES_DB: manhwa
+    ports:
+      - "5432:5432"
+    volumes:
+      - manhwa-db:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U manhwa -d manhwa"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+volumes:
+  manhwa-db:

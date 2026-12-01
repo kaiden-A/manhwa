@@ -1,0 +1,391 @@
+@import "tailwindcss";
+
+@theme inline {
+  --color-ink: var(--ink);
+  --color-ink-2: var(--ink-2);
+  --color-ink-3: var(--ink-3);
+  --color-paper: var(--paper);
+  --color-paper-2: var(--paper-2);
+  --color-paper-ink: var(--paper-ink);
+  --color-vermilion: var(--vermilion);
+  --color-sakura: var(--sakura);
+  --color-gold: var(--gold);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
+  --color-vermilion-deep: var(--vermilion-deep);
+  --font-display: var(--font-display);
+  --font-sans: var(--font-sans);
+  --font-mono: var(--font-mono);
+  --font-jp: var(--font-jp);
+}
+
+:root {
+  color-scheme: dark;
+
+  --ink: #0b0a12;
+  --ink-2: #121019;
+  --ink-3: #1c1826;
+
+  --paper: #f2ead8;
+  --paper-2: #e5d9c1;
+  --paper-ink: #141017;
+
+  --vermilion: #ff4b2b;
+  --vermilion-deep: #d93a1e;
+  --sakura: #ff8fb8;
+  --gold: #f5b544;
+
+  --muted: #b3a79a;
+  --line: rgba(242, 234, 216, 0.16);
+  --line-strong: rgba(242, 234, 216, 0.34);
+
+  /* Sakuga controls: ink and paper, with vermilion as the only signal. */
+  --sk-ink: #0b0a12;
+  --sk-card: #f2ead8;
+  --sk-dim: #6f645b;
+  --sk-soft: #ff4b2b;
+  --sk-pri: #ff4b2b;
+  --sk-pri-ink: #0b0a12;
+  --sk-acc: #ff4b2b;
+  --sk-track: #1c1826;
+  --sk-line: rgba(242, 234, 216, 0.24);
+  --sk-bg: #121019;
+  --sk-r: 2px;
+  --sk-bw: 2px;
+  --sk-sh: 4px 4px 0 #0b0a12;
+}
+
+html {
+  overflow-x: clip;
+  scrollbar-color: var(--line-strong) transparent;
+}
+
+body {
+  overflow-x: clip;
+  background: var(--ink);
+  color: var(--paper);
+  font-family: var(--font-sans), system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+/* ───────── the manga background ───────── */
+
+.manga-bg {
+  position: fixed;
+  inset: 0;
+  z-index: -3;
+  background:
+    radial-gradient(900px 620px at 82% -8%, rgba(255, 75, 43, 0.22), transparent 62%),
+    radial-gradient(700px 520px at 4% 108%, rgba(255, 143, 184, 0.1), transparent 62%),
+    var(--ink);
+}
+
+/* Screentone: the dot field printed behind manga panels. */
+.screentone {
+  position: fixed;
+  inset: 0;
+  z-index: -2;
+  pointer-events: none;
+  background-image: radial-gradient(rgba(242, 234, 216, 0.14) 1px, transparent 1.4px);
+  background-size: 6px 6px;
+  opacity: 0.35;
+  mask-image: linear-gradient(to bottom, black, transparent 78%);
+  -webkit-mask-image: linear-gradient(to bottom, black, transparent 78%);
+}
+
+/* One printed diagonal sweep, like a gutter between panels. */
+.speed-lines {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background-image: repeating-linear-gradient(
+    -18deg,
+    transparent 0 34px,
+    rgba(242, 234, 216, 0.035) 34px 35px
+  );
+  mask-image: linear-gradient(115deg, transparent 42%, black 72%, transparent 100%);
+  -webkit-mask-image: linear-gradient(115deg, transparent 42%, black 72%, transparent 100%);
+}
+
+::selection {
+  background: var(--vermilion);
+  color: var(--ink);
+}
+
+:focus-visible {
+  outline: 2px solid var(--vermilion);
+  outline-offset: 3px;
+  border-radius: 1px;
+}
+
+@layer components {
+  /* Paper panel: the core surface. Square corners, ink rule, hard printed shadow. */
+  .panel {
+    position: relative;
+    background-color: var(--paper);
+    background-image: radial-gradient(rgba(20, 16, 23, 0.05) 1px, transparent 1.2px);
+    background-size: 4px 4px;
+    color: var(--paper-ink);
+    border: 2px solid var(--ink);
+    border-radius: 2px;
+    box-shadow: 6px 6px 0 rgba(0, 0, 0, 0.55);
+  }
+
+  .panel-dark {
+    position: relative;
+    background: linear-gradient(180deg, var(--ink-3), var(--ink-2));
+    border: 1.5px solid var(--line);
+    border-radius: 2px;
+  }
+
+  .panel-hover {
+    transition: transform 180ms cubic-bezier(0.2, 0.9, 0.2, 1), box-shadow 180ms ease;
+  }
+  .panel-hover:hover {
+    transform: translate(-2px, -2px);
+    box-shadow: 9px 9px 0 rgba(0, 0, 0, 0.55);
+  }
+
+  .display {
+    font-family: var(--font-display), Impact, sans-serif;
+    font-weight: 400;
+    text-transform: uppercase;
+    letter-spacing: 0.005em;
+    line-height: 0.9;
+  }
+
+  .jp {
+    font-family: var(--font-jp), sans-serif;
+  }
+
+  .vertical {
+    writing-mode: vertical-rl;
+    text-orientation: upright;
+    letter-spacing: 0.32em;
+  }
+
+  .kicker {
+    font-family: var(--font-mono), monospace;
+    font-size: 10.5px;
+    font-weight: 500;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--sakura);
+  }
+
+  .on-paper-muted {
+    color: color-mix(in srgb, var(--paper-ink) 64%, transparent);
+  }
+
+  /* A rubber stamp: used for statuses, scores and "on shelf". */
+  .stamp {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    border: 1.5px solid currentColor;
+    padding: 2px 7px;
+    font-family: var(--font-mono), monospace;
+    font-size: 9.5px;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    line-height: 1.5;
+    background: rgba(255, 255, 255, 0.18);
+    transform: rotate(-2deg);
+    white-space: nowrap;
+  }
+
+  /* A cut-out sticker: chapter numbers and calls to action. */
+  .sticker {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: var(--vermilion);
+    color: var(--ink);
+    border: 2px solid var(--ink);
+    border-radius: 1px;
+    box-shadow: 3px 3px 0 var(--ink);
+    font-family: var(--font-mono), monospace;
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    padding: 4px 8px;
+    transform: rotate(-3deg);
+  }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-height: 44px;
+    padding: 0 16px;
+    border-radius: 2px;
+    border: 2px solid var(--paper);
+    background: transparent;
+    color: var(--paper);
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+    transition: background 150ms ease, color 150ms ease, transform 150ms ease;
+    cursor: pointer;
+  }
+  .btn:hover {
+    background: var(--paper);
+    color: var(--ink);
+  }
+  .btn:active {
+    transform: translateY(1px);
+  }
+
+  .btn-accent {
+    background: var(--vermilion);
+    border-color: var(--ink);
+    color: var(--ink);
+    box-shadow: 4px 4px 0 var(--ink);
+  }
+  .btn-accent:hover {
+    background: #ff6a4f;
+    color: var(--ink);
+  }
+  .btn-paper {
+    background: var(--paper);
+    border-color: var(--ink);
+    color: var(--ink);
+    box-shadow: 4px 4px 0 var(--ink);
+  }
+  .btn-paper:hover {
+    background: var(--paper-2);
+    color: var(--ink);
+  }
+
+  .chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 30px;
+    padding: 0 9px;
+    border-radius: 1px;
+    border: 1.5px solid var(--line);
+    background: transparent;
+    font-family: var(--font-mono), monospace;
+    font-size: 10px;
+    letter-spacing: 0.06em;
+    color: var(--muted);
+    white-space: nowrap;
+  }
+
+  .chip-paper {
+    border-color: rgba(20, 16, 23, 0.35);
+    color: color-mix(in srgb, var(--paper-ink) 70%, transparent);
+  }
+
+  .field {
+    width: 100%;
+    min-height: 44px;
+    border-radius: 2px;
+    border: 1.5px solid var(--line);
+    background: var(--ink-2);
+    color: var(--paper);
+    padding: 0 12px;
+    font-size: 13px;
+  }
+
+  .stat-tile {
+    position: relative;
+    overflow: hidden;
+    padding: 12px 14px 14px;
+    min-height: 104px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+  .stat-tile::after {
+    content: "";
+    position: absolute;
+    right: -16px;
+    bottom: -22px;
+    width: 76px;
+    height: 76px;
+    border-radius: 50%;
+    border: 1.5px solid rgba(20, 16, 23, 0.18);
+  }
+
+  .cut-corner::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    right: 0;
+    width: 16px;
+    height: 16px;
+    background: linear-gradient(225deg, var(--ink) 0 48%, var(--paper-2) 50%);
+    border-left: 1.5px solid var(--ink);
+    border-bottom: 1.5px solid var(--ink);
+    z-index: 2;
+  }
+
+  .progress-ink {
+    height: 6px;
+    background: rgba(20, 16, 23, 0.14);
+    border: 1px solid rgba(20, 16, 23, 0.25);
+    overflow: hidden;
+  }
+  .progress-ink > span {
+    display: block;
+    height: 100%;
+    background: repeating-linear-gradient(
+      -45deg,
+      var(--vermilion) 0 6px,
+      var(--vermilion-deep) 6px 12px
+    );
+  }
+
+  .section-rule {
+    display: flex;
+    align-items: baseline;
+    gap: 12px;
+    border-bottom: 1.5px solid var(--line);
+    padding-bottom: 8px;
+  }
+
+  .empty-kanji {
+    font-family: var(--font-jp), sans-serif;
+    font-size: clamp(72px, 20vw, 140px);
+    font-weight: 700;
+    line-height: 0.9;
+    color: transparent;
+    -webkit-text-stroke: 1.5px var(--line-strong);
+    user-select: none;
+  }
+}
+
+/* A save that failed: one short shake, then still. */
+.shake {
+  animation: shake 320ms cubic-bezier(0.36, 0.07, 0.19, 0.97);
+}
+@keyframes shake {
+  10%, 90% { transform: translateX(-1px); }
+  20%, 80% { transform: translateX(2px); }
+  30%, 50%, 70% { transform: translateX(-3px); }
+  40%, 60% { transform: translateX(3px); }
+}
+
+@keyframes rise {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

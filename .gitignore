@@ -1,0 +1,27 @@
+# --- Secrets and local data ---
+.env
+server/.env
+server/data/
+*.db
+*.sqlite
+
+# --- Node / Next ---
+node_modules/
+client/.next/
+client/out/
+client/next-env.d.ts
+*.tsbuildinfo
+
+# --- Python ---
+server/.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+
+# --- Editors / OS ---
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
