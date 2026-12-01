@@ -12,6 +12,8 @@ npm run dev:web       # Next only
 npm run dev:api       # FastAPI only
 npm run typecheck     # tsc --noEmit in client
 npm run build         # next build
+python -m app.cli set-password   # from server/, with the venv active
+python -m app.cli unlock
 ```
 
 Server tests (when added): `server\.venv\Scripts\python.exe -m pytest server\tests`.
@@ -30,6 +32,22 @@ Server tests (when added): `server\.venv\Scripts\python.exe -m pytest server\tes
 - Sakuga wrappers set attributes with `setAttribute` and listen with `addEventListener`. Do not pass
   `onChange` or state props directly to the custom elements.
 - No server-side crawling of reading sites. Reading events are browser-side only.
+- Detection is **URL-first**: parse `/comics/<slug>-<id>/chapter/<n>` for title and chapter; the page
+  only supplies the title and the dwell/scroll guard.
+- Ingest rules live in `server/app/services/ingest.py`: saved `(site, series_key)` → exact normalised
+  title/alias → optional exact AniList add → review inbox. Never fuzzy-match.
+- `apply_progress` is **furthest-wins**: a lower chapter must never move `last_chapter` backwards, and
+  the diary gets a row only when the bookmark actually moves.
+- `POST /api/reading` is idempotent on `event_id` (unique in `ingest_log`). Retries reuse the id.
+- Device routes authenticate with a Bearer token, never the login cookie. Only the token hash is stored;
+  pairing codes are six characters, single-use, and expire in ten minutes.
+- Automation settings live in `automation_settings` and are edited only by the web app. `PATCH` bumps
+  `config_version`; the userscript fetches its orders. There is no push channel into Tampermonkey.
+- Login: passwords are Argon2id hashes only. Session tokens are random and stored as SHA-256 hashes;
+  the cookie is `HttpOnly`, `SameSite=Lax`. Every private route depends on `current_user`.
+- `client/proxy.ts` is a cookie-presence guard only; it is not authorization.
+- `PASSWORD` in `server/.env` is bootstrap-only. After the first start it should be removed; use
+  `python -m app.cli set-password` to change it.
 
 ## Style
 
@@ -38,7 +56,8 @@ Server tests (when added): `server\.venv\Scripts\python.exe -m pytest server\tes
 - Dark-first. Coral is the only signal accent; gold is for scores; green for completed.
 - Touch targets at least 44px; the app must never scroll sideways on a 390px viewport.
 - Motion respects `prefers-reduced-motion`; Sakuga already drops effects when it is set.
-- Numbers and small labels use the mono face; headings use Space Grotesk.
+- Numbers and small labels use the mono face; headings use Anton (display), body uses Inter, Japanese
+  labels use Zen Kaku Gothic New.
 
 ## Gotchas
 

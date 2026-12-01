@@ -39,7 +39,7 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en" className={`${display.variable} ${jp.variable} ${sans.variable} ${mono.variable} h-full`}>
+    <html lang="en" suppressHydrationWarning className={`${display.variable} ${jp.variable} ${sans.variable} ${mono.variable} h-full`}>
       <body className="min-h-full">
         <div className="manga-bg" aria-hidden />
         <div className="screentone" aria-hidden />

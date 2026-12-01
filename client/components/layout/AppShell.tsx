@@ -2,19 +2,45 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import type { ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
+import { api, ApiError, type User } from "@/lib/api";
 
 const NAV = [
   { href: "/", label: "Today", jp: "今日", index: "01", icon: TodayIcon },
   { href: "/library", label: "Library", jp: "本棚", index: "02", icon: LibraryIcon },
   { href: "/discover", label: "Discover", jp: "検索", index: "03", icon: CompassIcon },
+  { href: "/settings", label: "Settings", jp: "設定", index: "04", icon: GearIcon },
 ];
 
 export function AppShell({ children }: { children: ReactNode }) {
   const pathname = usePathname();
+  const [me, setMe] = useState<User | null>(null);
+
+  useEffect(() => {
+    api
+      .me()
+      .then(setMe)
+      .catch(async (err) => {
+        if (err instanceof ApiError && err.status === 401) {
+          try {
+            await api.logout();
+          } finally {
+            window.location.href = "/login";
+          }
+        }
+      });
+  }, []);
+
+  const signOut = async () => {
+    try {
+      await api.logout();
+    } finally {
+      window.location.href = "/login";
+    }
+  };
 
   return (
-    <div className="mx-auto flex min-h-dvh w-full max-w-7xl flex-col md:flex-row">
+    <div className="flex min-h-dvh w-full flex-col md:flex-row">
       <a
         href="#main"
         className="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-50 focus:border-2 focus:border-ink focus:bg-vermilion focus:px-3 focus:py-2 focus:text-ink"
@@ -61,18 +87,37 @@ export function AppShell({ children }: { children: ReactNode }) {
             <span className="jp text-[11px] font-bold">漫画本棚</span>
             <span className="font-mono text-[9px]">VOL.01</span>
           </div>
-          <p className="mt-2 font-mono text-[9px] uppercase tracking-[0.16em] text-ink/60">
-            Phase 01 · local build
+          <p className="mt-2 truncate font-mono text-[9px] tracking-[0.08em] text-ink/60">
+            {me?.email ?? "reader@local"}
           </p>
+          <button
+            type="button"
+            onClick={() => void signOut()}
+            className="mt-3 w-full border-t-2 border-ink/20 pt-2 text-left font-mono text-[9px] uppercase tracking-[0.16em] text-vermilion-deep hover:text-ink"
+          >
+            退出 / sign out
+          </button>
         </div>
       </aside>
 
       <div className="flex min-w-0 flex-1 flex-col">
         <header className="sticky top-0 z-30 flex items-center justify-between gap-3 border-b-2 border-ink bg-ink/95 px-4 py-3 backdrop-blur md:hidden">
           <Brand compact />
-          <Link href="/discover" className="sticker !rotate-0">
-            + 追加
-          </Link>
+          <div className="flex items-center gap-2">
+            <Link href="/discover" className="sticker !rotate-0">
+              + 追加
+            </Link>
+            <button
+              type="button"
+              onClick={() => void signOut()}
+              aria-label="Sign out"
+              className="flex h-[30px] w-[30px] items-center justify-center border-2 border-line-strong text-muted hover:border-vermilion hover:text-vermilion"
+            >
+              <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden>
+                <path d="M15 4h4v16h-4M10 8l4 4-4 4M14 12H4" strokeLinecap="round" strokeLinejoin="round" />
+              </svg>
+            </button>
+          </div>
         </header>
 
         <main id="main" className="flex-1 px-4 pb-28 pt-6 md:px-8 md:pb-14 md:pt-8">
@@ -146,6 +191,18 @@ function CompassIcon({ active }: { active: boolean }) {
     <svg viewBox="0 0 24 24" className="h-[17px] w-[17px]" fill="none" stroke="currentColor" strokeWidth={active ? 2.2 : 1.8} aria-hidden>
       <circle cx="12" cy="12" r="8" />
       <path d="m15 9-2 4-4 2 2-4 4-2Z" strokeLinejoin="round" />
+    </svg>
+  );
+}
+
+function GearIcon({ active }: { active: boolean }) {
+  return (
+    <svg viewBox="0 0 24 24" className="h-[17px] w-[17px]" fill="none" stroke="currentColor" strokeWidth={active ? 2.2 : 1.8} aria-hidden>
+      <circle cx="12" cy="12" r="3.2" />
+      <path
+        d="M12 3.5v2.2M12 18.3v2.2M3.5 12h2.2M18.3 12h2.2M6 6l1.6 1.6M16.4 16.4 18 18M18 6l-1.6 1.6M7.6 16.4 6 18"
+        strokeLinecap="round"
+      />
     </svg>
   );
 }

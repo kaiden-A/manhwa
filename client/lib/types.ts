@@ -95,3 +95,47 @@ export interface Stats {
 }
 
 export type SortKey = "last_read" | "recently_added" | "title" | "progress";
+
+export interface AutomationSettings {
+  tracking_enabled: boolean;
+  auto_add: boolean;
+  dwell_seconds: number;
+  min_scroll_percent: number;
+  sites: Record<string, boolean>;
+  config_version: number;
+  updated_at: string;
+}
+
+export interface Device {
+  id: number;
+  name: string;
+  token_hint: string;
+  last_seen_at: string | null;
+  created_at: string;
+  revoked_at: string | null;
+}
+
+export interface PairingCode {
+  code: string;
+  expires_at: string;
+}
+
+export interface InboxItem {
+  id: number;
+  site: string;
+  series_key: string;
+  title: string;
+  chapter: number;
+  created_at: string;
+}
+
+export interface IngestLog {
+  id: number;
+  device_id: number | null;
+  event_id: string;
+  status: string;
+  detail: string | null;
+  site: string;
+  chapter: number | null;
+  received_at: string;
+}

@@ -12,19 +12,21 @@ Each phase ends with something that works, not a mockup.
 - [x] Basic Next.js frontend: Today, Library, Discover, Title; Sakuga controls.
 - [x] **Milestone: search → add → see info → manage status.**
 - [x] Database on Neon Postgres via `server/.env` (SQLite fallback still works).
-- [ ] Login: single owner, local password, server sessions.
+- [x] Login: single owner, Argon2id password, server sessions, lockout, sign-out.
 - [ ] Alembic migrations.
 
 ## Phase 2 — Reading detection
 
-- [ ] Investigate the Asura chapter reader in a real browser (layout, scroll, page count).
-- [ ] First supported environment: Asura Scans in a browser userscript.
-- [ ] Device tokens (hashed, revocable) separate from login sessions.
-- [ ] `POST /reading-events` with validation, idempotent event ids, and an ingest log.
-- [ ] Matching: provider key → title/alias → review inbox. Never guess.
-- [ ] Progress rules: opened, 10%, 95%, newest wins; history is append-only.
-- [ ] Userscript: milestones only, outbox retry, final send on page close.
-- [ ] Automation monitor: last event per device, unmatched inbox, failures.
+- [x] Decide the detection approach: **URL-first**. Asura URLs carry the series key and chapter.
+- [ ] Verify the Asura chapter DOM live and tighten the title/scroll selectors.
+- [x] First supported environment: Asura Scans in a browser userscript.
+- [x] Device tokens (hashed, revocable) separate from login sessions.
+- [x] `POST /reading` with validation, idempotent event ids, and an ingest log.
+- [x] Matching: saved provider key → exact title/alias → review inbox. Never guess.
+- [x] Progress rules: chapter-level, furthest wins, history append-only.
+- [x] Userscript: dwell + scroll guard, outbox retry, final send on page hide.
+- [x] Server-side settings, pairing codes, connected-browser list, review inbox.
+- [x] Automation monitor: last event per browser, activity log, unmatched inbox.
 
 Asura's Terms restrict automated access. The design is browser-side only: it reads the page the
 browser already loaded and sends events to our API. The server never requests Asura.

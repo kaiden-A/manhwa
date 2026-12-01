@@ -9,7 +9,7 @@
     "dev:api": "server\\.venv\\Scripts\\python.exe -m uvicorn app.main:app --host 127.0.0.1 --port 8000 --app-dir server",
     "dev:web": "npm --prefix client run dev",
     "build": "npm --prefix client run build",
-    "typecheck": "tsc --noEmit -p client"
+    "typecheck": "node client/node_modules/typescript/bin/tsc -p client/tsconfig.json --noEmit"
   },
   "devDependencies": {
     "concurrently": "^9.2.1"

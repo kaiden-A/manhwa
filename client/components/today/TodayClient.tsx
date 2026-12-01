@@ -75,7 +75,7 @@ export default function TodayClient() {
 
       <section className="relative overflow-hidden border-b-2 border-line pb-7">
         <div
-          className="pointer-events-none absolute -right-14 -top-16 h-52 w-52 rounded-full opacity-95 sm:h-64 sm:w-64"
+          className="pointer-events-none absolute -right-14 -top-16 hidden h-52 w-52 rounded-full opacity-95 sm:h-64 sm:w-64 lg:block"
           style={{
             background:
               "radial-gradient(rgba(11,10,18,0.5) 1.3px, transparent 1.5px) 0 0 / 6px 6px, var(--vermilion)",

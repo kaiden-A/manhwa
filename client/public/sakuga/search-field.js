@@ -57,8 +57,14 @@
         }
       });
     }
-    attributeChangedCallback() {
+    attributeChangedCallback(name) {
       if (!this.input) return;
+      if (name === "placeholder") {
+        const text = this.getAttribute("placeholder") || "Search a title";
+        this.input.placeholder = text;
+        this.input.setAttribute("aria-label", text);
+        return;
+      }
       if (this.hasAttribute("busy")) {
         this.button.disabled = true;
         this.input.setAttribute("aria-busy", "true");
@@ -67,7 +73,7 @@
         this.input.removeAttribute("aria-busy");
       }
     }
-    static observedAttributes = ["busy"];
+    static observedAttributes = ["busy", "placeholder"];
   }
   define("sakuga-search", SearchField);
 })();

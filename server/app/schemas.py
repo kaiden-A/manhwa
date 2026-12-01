@@ -123,3 +123,110 @@ class StatsOut(BaseModel):
     chapters_this_week: int
     current_streak_days: int
     weekly_activity: list[DailyActivity]
+
+
+class AutomationSettingsIn(BaseModel):
+    """Every field is optional: the settings page sends one change at a time."""
+
+    tracking_enabled: bool | None = None
+    auto_add: bool | None = None
+    dwell_seconds: int | None = Field(default=None, ge=5, le=120)
+    min_scroll_percent: int | None = Field(default=None, ge=0, le=100)
+    sites: dict[str, bool] | None = None
+
+
+class AutomationSettingsOut(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    tracking_enabled: bool
+    auto_add: bool
+    dwell_seconds: int
+    min_scroll_percent: int
+    sites: dict[str, bool] = Field(default_factory=dict)
+    config_version: int
+    updated_at: datetime
+
+
+class DeviceOut(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: int
+    name: str
+    token_hint: str
+    last_seen_at: datetime | None = None
+    created_at: datetime
+    revoked_at: datetime | None = None
+
+
+class PairingCodeOut(BaseModel):
+    code: str
+    expires_at: datetime
+
+
+class PairDeviceIn(BaseModel):
+    code: str = Field(min_length=4, max_length=12)
+    name: str = Field(default="Browser", max_length=80)
+
+
+class PairDeviceOut(BaseModel):
+    token: str
+    device: DeviceOut
+
+
+class UserscriptConfigOut(BaseModel):
+    version: int
+    tracking_enabled: bool
+    auto_add: bool
+    dwell_seconds: int
+    min_scroll_percent: int
+    sites: dict[str, bool]
+    owner: str
+    server_time: datetime
+
+
+class ReadingIn(BaseModel):
+    event_id: str = Field(min_length=8, max_length=64)
+    site: str = Field(min_length=1, max_length=32)
+    series_key: str = Field(min_length=1, max_length=200)
+    title: str = Field(min_length=1, max_length=300)
+    chapter: int = Field(ge=0, le=100_000)
+    page_url: str | None = Field(default=None, max_length=500)
+
+
+class ReadingOut(BaseModel):
+    status: str
+    title: str | None = None
+    chapter: int | None = None
+    last_chapter: int | None = None
+    entry_id: int | None = None
+    message: str | None = None
+
+
+class InboxItemOut(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: int
+    site: str
+    series_key: str
+    title: str
+    chapter: int
+    created_at: datetime
+
+
+class InboxResolveIn(BaseModel):
+    """Link to an entry already on the shelf. Omit it to let AniList find the title."""
+
+    entry_id: int | None = None
+
+
+class IngestLogOut(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: int
+    device_id: int | None = None
+    event_id: str
+    status: str
+    detail: str | None = None
+    site: str
+    chapter: int | None = None
+    received_at: datetime

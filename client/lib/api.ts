@@ -1,8 +1,13 @@
 import type {
   AddResult,
+  AutomationSettings,
+  Device,
   DiscoverItem,
+  InboxItem,
+  IngestLog,
   LibraryEntry,
   LibraryList,
+  PairingCode,
   ReadingEvent,
   ReadingStatus,
   SearchResult,
@@ -20,17 +25,37 @@ export class ApiError extends Error {
   }
 }
 
+type RequestOptions = { redirectOn401?: boolean };
+
+/** A stale cookie is still a cookie: the proxy would bounce /login back to /. Clear it before redirecting. */
+async function clearSessionAndRedirect(): Promise<void> {
+  if (typeof window === "undefined") return;
+  const next = window.location.pathname + window.location.search;
+  try {
+    await fetch(`${BASE}/auth/logout`, { method: "POST", credentials: "include" });
+  } catch {
+    /* the redirect still has to happen */
+  }
+  window.location.href = `/login?next=${encodeURIComponent(next)}`;
+}
+
 /** The only fetch layer. Every API call goes through here, so errors read the same everywhere. */
-async function request<T>(path: string, init?: RequestInit): Promise<T> {
+async function request<T>(path: string, init?: RequestInit, options: RequestOptions = {}): Promise<T> {
   let response: Response;
   try {
     response = await fetch(`${BASE}${path}`, {
       ...init,
       headers: { "Content-Type": "application/json", ...(init?.headers ?? {}) },
+      credentials: "include",
       cache: "no-store",
     });
   } catch {
     throw new ApiError("The API is not reachable. Is the FastAPI server running on port 8000?", 0);
+  }
+  if (response.status === 401 && options.redirectOn401 !== false && typeof window !== "undefined") {
+    if (!window.location.pathname.startsWith("/login")) {
+      void clearSessionAndRedirect();
+    }
   }
   if (!response.ok) {
     let detail = `Request failed (${response.status}).`;
@@ -56,6 +81,22 @@ function query(params: Record<string, string | number | undefined>): string {
 }
 
 export const api = {
+  login(email: string, password: string) {
+    return request<User>("/auth/login", { method: "POST", body: JSON.stringify({ email, password }) }, { redirectOn401: false });
+  },
+
+  me() {
+    return request<User>("/auth/me", undefined, { redirectOn401: false });
+  },
+
+  logout() {
+    return request<{ ok: boolean }>("/auth/logout", { method: "POST" }, { redirectOn401: false });
+  },
+
+  logoutAll() {
+    return request<{ ok: boolean }>("/auth/logout-all", { method: "POST" });
+  },
+
   search(q: string, page = 1) {
     return request<SearchResult>(`/discover/search${query({ q, page })}`);
   },
@@ -101,4 +142,54 @@ export const api = {
   stats() {
     return request<Stats>("/stats");
   },
+
+  settings() {
+    return request<AutomationSettings>("/settings");
+  },
+
+  patchSettings(
+    body: Partial<
+      Pick<
+        AutomationSettings,
+        "tracking_enabled" | "auto_add" | "dwell_seconds" | "min_scroll_percent" | "sites"
+      >
+    >,
+  ) {
+    return request<AutomationSettings>("/settings", { method: "PATCH", body: JSON.stringify(body) });
+  },
+
+  devices() {
+    return request<Device[]>("/devices");
+  },
+
+  pairingCode() {
+    return request<PairingCode>("/devices/pairing-code", { method: "POST" });
+  },
+
+  revokeDevice(id: number) {
+    return request<{ ok: boolean }>(`/devices/${id}`, { method: "DELETE" });
+  },
+
+  inbox() {
+    return request<InboxItem[]>("/inbox");
+  },
+
+  addInbox(id: number) {
+    return request<LibraryEntry>(`/inbox/${id}/add`, { method: "POST", body: "{}" });
+  },
+
+  dismissInbox(id: number) {
+    return request<{ ok: boolean }>(`/inbox/${id}`, { method: "DELETE" });
+  },
+
+  activity(limit = 8) {
+    return request<IngestLog[]>(`/automation/activity${query({ limit })}`);
+  },
 };
+
+export interface User {
+  id: number;
+  email: string;
+  display_name: string;
+  last_login_at: string | null;
+}

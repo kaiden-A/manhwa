@@ -2,6 +2,7 @@ from fastapi import APIRouter, Depends, HTTPException, Query
 from sqlalchemy.orm import Session
 
 from app.database import get_session
+from app.dependencies import current_user
 from app.models import ReadingStatus, User
 from app.schemas import (
     EntryPatch,
@@ -15,10 +16,6 @@ from app.services import library
 from app.services.library import LibraryError
 
 router = APIRouter(prefix="/library", tags=["library"])
-
-
-def current_user(session: Session = Depends(get_session)) -> User:
-    return library.owner(session)
 
 
 @router.get("", response_model=LibraryListOut)

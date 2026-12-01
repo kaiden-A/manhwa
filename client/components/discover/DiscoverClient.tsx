@@ -56,7 +56,7 @@ export default function DiscoverClient() {
 
       <section className="relative overflow-hidden border-b-2 border-line pb-7">
         <div
-          className="pointer-events-none absolute -right-16 top-2 h-48 w-48 rounded-full opacity-90 sm:h-60 sm:w-60"
+          className="pointer-events-none absolute -right-16 top-2 hidden h-48 w-48 rounded-full opacity-90 sm:h-60 sm:w-60 lg:block"
           style={{
             background:
               "radial-gradient(rgba(11,10,18,0.5) 1.3px, transparent 1.5px) 0 0 / 6px 6px, var(--sakura)",

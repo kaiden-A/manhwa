@@ -3,6 +3,7 @@ from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from app.database import get_session
+from app.dependencies import current_user
 from app.models import LibraryEntry, User
 from app.schemas import DailyActivity, StatsOut
 from app.services import library
@@ -11,8 +12,10 @@ router = APIRouter(prefix="/stats", tags=["stats"])
 
 
 @router.get("", response_model=StatsOut)
-def stats(session: Session = Depends(get_session)) -> StatsOut:
-    user: User = library.owner(session)
+def stats(
+    session: Session = Depends(get_session),
+    user: User = Depends(current_user),
+) -> StatsOut:
     entries = library.counts(session, user)
     completed = session.scalar(
         select(func.coalesce(func.sum(LibraryEntry.completed_chapters), 0)).where(LibraryEntry.user_id == user.id)

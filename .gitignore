@@ -11,6 +11,8 @@ client/.next/
 client/out/
 client/next-env.d.ts
 *.tsbuildinfo
+.dev.log
+.dev.pid
 
 # --- Python ---
 server/.venv/
@@ -25,3 +27,5 @@ __pycache__/
 .idea/
 .DS_Store
 Thumbs.db
+
+.next

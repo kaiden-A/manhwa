@@ -13,8 +13,12 @@ real login can be added without a migration of meaning.
 | Column | Type | Why |
 |---|---|---|
 | `id` | int, PK | Stable reference. |
-| `email` | text, unique | Identity for the future login. |
+| `email` | text, unique | Login identity. |
 | `display_name` | text | Greeting and account label. |
+| `password_hash` | text, nullable | Argon2id hash. Never a plain password. |
+| `failed_attempts` | int | Lockout counter. |
+| `locked_until` | timestamp, nullable | Lockout window. |
+| `last_login_at` | timestamp, nullable | Audit. |
 | `created_at` | timestamp | Audit. |
 
 ### `manhwa`
@@ -69,21 +73,85 @@ Append-only. One row per chapter change.
 | `user_id` | FK → users | Whose history. |
 | `manhwa_id` | FK → manhwa | Which title. |
 | `chapter` | int | The chapter that was reached. |
-| `source` | text | `manual` today; `userscript` and `import` later. |
+| `source` | text | `manual` or a site key (`asura`); `import` later. |
 | `created_at` | timestamp | The reading timeline. |
 
 **Why it is append-only:** statistics and the chapter log are derived from facts. A correction adds a
 new event; it does not rewrite the past. If matching rules change later, the events can be replayed
 into a rebuilt resume point.
 
-**Invariant today:** `last_chapter` changes only through `PATCH /library/{id}/progress`, which also
-writes an event in the same transaction, so the two cannot disagree.
+### `sessions`
+One row per signed-in device.
+
+| Column | Type | Why |
+|---|---|---|
+| `id` | int, PK | Ordering. |
+| `user_id` | FK → users | Whose session. |
+| `token_hash` | text, unique | SHA-256 of the cookie token; the raw token is never stored. |
+| `user_agent` | text, nullable | Which device, for the account screen later. |
+| `created_at`, `expires_at`, `revoked_at` | timestamps | 30-day lifetime, instant revocation. |
+
+**Why a session row and not a JWT:** deleting the row signs a device out immediately. A JWT stays
+valid until it expires.
+
+**Invariant today:** `last_chapter` changes through `PATCH /library/{id}/progress` or through a
+matched reading note (`POST /api/reading`). Both write their `reading_events` row in the same
+transaction, so the bookmark and the diary cannot disagree.
+
+## Automation tables
+
+The userscript never touches the database. It holds a bearer token and asks the API for settings.
+
+### `automation_settings`
+One row per owner; the web app is the only editor.
+
+| Column | Type | Why |
+|---|---|---|
+| `tracking_enabled` | bool | The kill switch. The script reads it before doing anything. |
+| `auto_add` | bool | Add only an exact AniList title match; everything else waits in the inbox. |
+| `dwell_seconds` | int | How long a chapter must stay visible before it counts. |
+| `min_scroll_percent` | int | How far the reader must move; guards against misclicks. |
+| `sites` | JSON | Which adapters are enabled (`{"asura": true}`). |
+| `config_version` | int | Bumped on every write; a cached copy can be recognized as stale. |
+
+### `devices`
+One row per browser running the script.
+
+| Column | Type | Why |
+|---|---|---|
+| `name` | text | "Firefox · Windows", shown in Settings. |
+| `token_hash` | text, unique | SHA-256 of the device token; the raw token is returned once. |
+| `token_hint` | text | A short prefix for the UI; not enough to authenticate. |
+| `last_seen_at` | timestamp | The only honest "installed" signal; a browser can be offline. |
+| `revoked_at` | timestamp, nullable | Instant revocation without deleting history. |
+
+### `pairing_codes`
+Six characters, ten minutes, single use. The script exchanges a code for a device token, so no secret
+is baked into the downloaded `.user.js` file.
+
+### `series_keys`
+`(site, series_key) → manhwa_id`. Written after the first successful match, so every later visit
+skips title matching entirely.
+
+### `pending_readings`
+The review inbox. An unmatched note is stored with its site, slug, title and chapter; it is never
+guessed into a shelf entry.
+
+### `ingest_log`
+Every note that reached the API: `accepted`, `added`, `pending`, `duplicate`, `ignored`, `test`.
+`event_id` is unique, which is what makes retries safe.
+
 
 ## Relationships
 
 ```
 users 1 ──< library_entries >── 1 manhwa
 users 1 ──< reading_events  >── 1 manhwa
+users 1 ──< devices
+users 1 ──< pairing_codes
+users 1 ──< pending_readings
+users 1 ── 1 automation_settings
+manhwa 1 ──< series_keys
 ```
 
 A title exists independently of being shelved. Library state and history both point at the same
@@ -98,22 +166,21 @@ canonical title, never at each other.
 - Adding a title is idempotent per `(user, manhwa)`.
 - Extra provider fields are filtered to real columns before insert, so a provider change cannot break
   the write.
+- Login failures increment `failed_attempts`; five failures set `locked_until` for 15 minutes. A
+  successful login resets both.
+- Session tokens are random and stored as SHA-256 hashes; the cookie is `HttpOnly`, `SameSite=Lax`.
 
-## Matching rules (next phase, agreed order)
+## Matching rules (as implemented)
 
-1. Exact provider identifier (`provider` + `external_id`).
-2. Exact normalised title.
-3. Known alternative title.
-4. Similar spelling.
-5. Ask the user when ambiguous.
+1. Exact saved key: `(site, series_key)` in `series_keys`.
+2. Exact normalised title against `title`, `title_romaji`, `title_native`, or an alias in
+   `extra_metadata.aliases`.
+3. Exact normalised AniList match, but only when auto-add is enabled.
+4. Otherwise the note goes to `pending_readings`; the user resolves it in Settings.
 
-Names are never enough to merge two titles.
+Names are never enough to merge two titles, and spelling distance is never used to guess.
 
 ## Next schema steps
 
-- **Alembic** replaces `create_all` before any further schema change.
-- `series_links`: provider key → `manhwa.id`, so Asura and other sites map onto one canonical title.
-- `devices`: hashed device tokens for the userscript, separate from future login sessions.
-- `ingest_log`: every incoming event with status (accepted / duplicate / unmatched / rejected), for
-  the automation monitor.
-- `sessions`: server-side login sessions once the login work starts.
+- **Alembic** replaces `create_all` and the startup column check before the next schema change.
+

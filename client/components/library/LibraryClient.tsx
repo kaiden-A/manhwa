@@ -3,12 +3,11 @@
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { api } from "@/lib/api";
-import type { LibraryEntry, LibraryList, ReadingStatus, SortKey } from "@/lib/types";
+import type { LibraryList, ReadingStatus, SortKey } from "@/lib/types";
 import { AppShell } from "@/components/layout/AppShell";
 import { Hydrated } from "@/components/layout/Hydrated";
-import { ManhwaCard } from "@/components/ui/ManhwaCard";
+import { Bookshelf, BookshelfSkeleton } from "@/components/library/Bookshelf";
 import { EmptyState } from "@/components/ui/EmptyState";
-import { Skeleton } from "@/components/ui/Skeleton";
 import { SakugaSearch } from "@/components/sakuga/controls";
 
 const FILTERS: Array<{ key: ReadingStatus | "all"; label: string; jp: string }> = [
@@ -137,11 +136,7 @@ export default function LibraryClient({ initialStatus }: { initialStatus?: strin
       ) : null}
 
       {loading ? (
-        <div className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
-          {Array.from({ length: 8 }).map((_, i) => (
-            <Skeleton key={i} className="aspect-[2/3.6]" />
-          ))}
-        </div>
+        <BookshelfSkeleton />
       ) : !data || data.items.length === 0 ? (
         <div className="mt-6">
           <EmptyState
@@ -166,11 +161,7 @@ export default function LibraryClient({ initialStatus }: { initialStatus?: strin
               {current?.jp} · {current?.label} — {data.items.length} shown
             </p>
           </div>
-          <div className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
-            {data.items.map((entry: LibraryEntry) => (
-              <ManhwaCard key={entry.id} entry={entry} />
-            ))}
-          </div>
+          <Bookshelf entries={data.items} />
         </>
       )}
 

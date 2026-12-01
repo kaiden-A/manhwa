@@ -25,8 +25,8 @@ confidently, a match is wrong, or they want to correct their own progress.
 | Language | English titles and reading. |
 | Notifications | Email only; no phone push. Added after the core works. |
 | Architecture | Serverless; work happens on triggers, not a constant polling connection. |
-| Login | Local single-owner login. No Zitadel, no email codes. Deferred past this MVP. |
-| Main reading site | Asura Scans (`asurascans.com`), read in the browser, with other sites possible later. |
+| Login | Local single-owner login (built). No Zitadel, no email codes. |
+| Main reading site | Asura Scans (`asuracomic.net`), read in the browser, with other sites possible later. |
 | Old data | Nothing to import. This is a fresh start. |
 
 ## The product rule that shaped the build
@@ -63,17 +63,25 @@ context, but they never drive notifications.
 - Reading-status control.
 - Append-only chapter log for that title.
 
-### Automatic reading detection (next)
+### Automatic reading detection (built)
+- **URL-first.** Asura URLs carry the series key and chapter
+  (`/comics/<slug>-<id>/chapter/<n>`); the script parses those instead of scraping the page.
+- The page supplies the title and the **dwell/scroll guard**: it confirms you actually read, so
+  opening a chapter alone does not count. It never sends a scroll position or a page image.
 - Userscript for Asura Scans running in Tampermonkey / Violentmonkey (desktop Chrome and Firefox for
-  Android) or Userscripts (Safari on iPhone).
-- Detects title and chapter from the page, measures progress from the reader, sends sparse events.
-- Completion threshold 95%; opening a chapter does not count as reading it.
+  Android). The iPhone Userscripts app uses a promise-based API and needs a shim; treat it as untested.
+- Progress is **chapter-level**. No completion percentage is stored, and a lower chapter never moves
+  the resume point backwards. The dwell time and minimum scroll are configurable in Settings.
 - Asura's Terms restrict scraping and automation; the design is browser-side (what the browser
   already loads) rather than server-side crawling, and no new server requests go to Asura.
 
+### Login (built)
+- Single owner, email + password, Argon2id hash, 30-day server session, lockout after five failures.
+- `client/proxy.ts` redirects signed-out visitors; FastAPI checks the session row on every private
+  route. Sign-out ends the session immediately.
+
 ### Not built, and deliberately so
 - New-chapter reminders and email notifications.
-- Login (planned; local single owner).
 - Reading history statistics beyond the week, collections, recommendations.
 - Any AI recommendations until tracking is reliable.
 
