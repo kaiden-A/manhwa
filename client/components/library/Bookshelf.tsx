@@ -16,7 +16,6 @@ type BookProps = {
 };
 
 function Book({ entry, pulling, onOpen }: BookProps) {
-  const height = 236 + ((entry.manhwa.id * 37) % 64);
   const width = 94 + ((entry.manhwa.id * 13) % 24);
   const spine = SPINES[entry.manhwa.id % SPINES.length];
   const status = STATUS_META[entry.status];
@@ -29,7 +28,7 @@ function Book({ entry, pulling, onOpen }: BookProps) {
         onClick={() => onOpen(entry)}
         aria-label={`${entry.manhwa.title}, ${entry.last_chapter ? `chapter ${entry.last_chapter}` : "not started"}, ${status.label}`}
         className={`book ${pulling ? "is-pulling" : ""}`}
-        style={{ height, width, "--spine": spine } as CSSProperties}
+        style={{ width, "--spine": spine } as CSSProperties}
       >
         <span
           className={`book-cover ${cover ? "" : "book-cover-fallback"}`}
@@ -40,11 +39,13 @@ function Book({ entry, pulling, onOpen }: BookProps) {
           <span className="book-title">{entry.manhwa.title}</span>
           <span className="book-chapter">
             <span>{entry.last_chapter > 0 ? `第${entry.last_chapter}話` : "未読"}</span>
-            <span className="book-status" style={{ background: status.color }} title={status.label} aria-hidden />
+            <span className="book-status-text" style={{ color: status.color }}>
+              {status.jp}
+            </span>
           </span>
         </span>
         <span className="book-pull" aria-hidden>
-          ↗
+          ↧
         </span>
       </button>
     </li>
@@ -62,12 +63,15 @@ export function Bookshelf({ entries }: { entries: LibraryEntry[] }) {
       return;
     }
     setPulling(entry.id);
-    window.setTimeout(() => router.push(`/title/${entry.id}`), 620);
+    window.setTimeout(() => router.push(`/title/${entry.id}`), 700);
   };
 
   return (
     <div className="shelf-scene -mx-4 mt-6 md:-mx-8">
-      <div className="flex flex-wrap items-center justify-between gap-2 px-4 md:px-6">
+      <span className="shelf-wood shelf-wood-left" aria-hidden />
+      <span className="shelf-wood shelf-wood-right" aria-hidden />
+
+      <div className="relative z-[3] flex flex-wrap items-center justify-between gap-2 px-6 py-1 md:px-9">
         <span className="sticker !rotate-0">本棚 / shelf</span>
         <span className="font-mono text-[9px] uppercase tracking-[0.18em] text-muted">
           {entries.length} volumes · pull a book
@@ -103,17 +107,16 @@ export function Bookshelf({ entries }: { entries: LibraryEntry[] }) {
 export function BookshelfSkeleton() {
   return (
     <div className="shelf-scene -mx-4 mt-6 md:-mx-8">
-      <div className="px-4 py-3 md:px-6">
+      <span className="shelf-wood shelf-wood-left" aria-hidden />
+      <span className="shelf-wood shelf-wood-right" aria-hidden />
+      <div className="relative z-[3] px-6 py-3 md:px-9">
         <span className="sticker !rotate-0">本棚 / shelf</span>
       </div>
       <div className="shelf-scroll">
         <ul className="shelf-row" aria-hidden>
           {[0, 1, 2, 3].map((index) => (
             <li key={index} className="shrink-0">
-              <div
-                className="border-2 border-ink bg-ink-3/80"
-                style={{ height: 236 + index * 14, width: 96 + index * 8 }}
-              />
+              <div className="shelf-skeleton-book border-2 border-ink bg-ink-3/80" style={{ width: 96 + index * 8 }} />
             </li>
           ))}
         </ul>

@@ -380,8 +380,33 @@ body {
   content: "";
   position: absolute;
   inset: 0;
+  z-index: 1;
   pointer-events: none;
-  background: linear-gradient(90deg, rgba(0, 0, 0, 0.45), transparent 8%, transparent 92%, rgba(0, 0, 0, 0.45));
+  background: linear-gradient(90deg, rgba(0, 0, 0, 0.35), transparent 6%, transparent 94%, rgba(0, 0, 0, 0.35));
+}
+
+/* The bookcase sides. */
+.shelf-wood {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  z-index: 4;
+  width: 26px;
+  border-right: 3px solid #8a5a35;
+  background:
+    repeating-linear-gradient(0deg, rgba(0, 0, 0, 0.16) 0 2px, transparent 2px 10px),
+    linear-gradient(90deg, #2a1a12, #6b4a2f 40%, #4a2e1e 72%, #2a1a12);
+  box-shadow:
+    inset 3px 0 0 rgba(242, 234, 216, 0.1),
+    inset -3px 0 0 rgba(0, 0, 0, 0.4),
+    3px 0 10px rgba(0, 0, 0, 0.6);
+}
+.shelf-wood-left {
+  left: 0;
+}
+.shelf-wood-right {
+  right: 0;
+  transform: scaleX(-1);
 }
 
 .shelf-scroll {
@@ -402,20 +427,23 @@ body {
   display: flex;
   align-items: flex-end;
   gap: 10px;
-  min-height: 332px;
+  min-height: 340px;
   margin: 0;
-  padding: 14px 16px 0;
+  padding: 14px 38px 0;
   list-style: none;
+  perspective: 1000px;
+  perspective-origin: 50% 100%;
 }
 
 .book {
   position: relative;
   display: flex;
-  flex-direction: column;
+  height: 280px;
   flex: none;
+  flex-direction: column;
   overflow: hidden;
   padding: 0;
-  border: 2px solid var(--ink);
+  border: 3px solid var(--ink);
   border-radius: 2px 2px 0 0;
   background: var(--spine);
   color: var(--paper);
@@ -424,10 +452,16 @@ body {
   cursor: pointer;
   scroll-snap-align: start;
   transform-origin: bottom center;
-  box-shadow: 4px 4px 0 rgba(0, 0, 0, 0.45), inset 2px 0 0 rgba(255, 255, 255, 0.08);
+  transform-style: preserve-3d;
+  will-change: transform;
+  box-shadow:
+    4px 4px 0 rgba(0, 0, 0, 0.5),
+    inset 3px 0 0 rgba(255, 255, 255, 0.12),
+    inset 6px 0 0 rgba(0, 0, 0, 0.18);
   transition:
-    transform 260ms cubic-bezier(0.2, 0.9, 0.2, 1),
-    box-shadow 260ms ease;
+    transform 300ms cubic-bezier(0.2, 0.9, 0.2, 1),
+    box-shadow 300ms ease,
+    filter 300ms ease;
 }
 
 .book > * {
@@ -435,30 +469,43 @@ body {
   z-index: 1;
 }
 
+/* The page block on the right edge. */
+.book::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 2;
+  width: 5px;
+  border-left: 2px solid var(--ink);
+  background: repeating-linear-gradient(0deg, #f2ead8 0 2px, #d9cbb2 2px 3px);
+  opacity: 0.9;
+}
+
+/* The spine ridge and horizontal bands. */
 .book::after {
   content: "";
   position: absolute;
   inset: 0;
   z-index: 0;
   pointer-events: none;
-  background: linear-gradient(
-    90deg,
-    rgba(255, 255, 255, 0.1),
-    transparent 14%,
-    transparent 84%,
-    rgba(0, 0, 0, 0.3)
-  );
+  background:
+    linear-gradient(90deg, rgba(255, 255, 255, 0.16), transparent 7%, transparent 90%, rgba(0, 0, 0, 0.35)),
+    repeating-linear-gradient(0deg, transparent 0 44px, rgba(242, 234, 216, 0.08) 44px 45px);
 }
 
 .book:hover {
-  transform: translateY(-8px);
-  box-shadow: 0 16px 26px -10px rgba(0, 0, 0, 0.85);
+  transform: translateY(-6px) scale(1.01);
+  box-shadow: 0 18px 28px -10px rgba(0, 0, 0, 0.85);
 }
 
+/* Tipped forward from the bottom edge, the way a hand takes a book off a shelf. */
 .book.is-pulling {
   z-index: 10;
-  transform: translateY(-42px) rotate(-4deg) scale(1.04);
-  box-shadow: 0 30px 48px -12px rgba(0, 0, 0, 0.95);
+  transform: rotateX(-26deg) translateZ(34px);
+  filter: brightness(1.06);
+  box-shadow: 0 30px 44px -14px rgba(0, 0, 0, 0.95);
   cursor: grabbing;
 }
 
@@ -470,7 +517,7 @@ body {
 .book-cover {
   display: block;
   height: 40%;
-  border-bottom: 2px solid var(--ink);
+  border-bottom: 3px solid var(--ink);
   background-position: center;
   background-size: cover;
   filter: saturate(0.95);
@@ -488,19 +535,24 @@ body {
   min-height: 0;
   flex-direction: column;
   justify-content: space-between;
-  padding: 7px 7px 0;
+  padding: 8px 8px 0;
 }
 
+/* A pasted paper label, so the title reads like a library book. */
 .book-title {
   display: -webkit-box;
   overflow: hidden;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 5;
-  font-size: 11px;
+  padding: 5px 4px;
+  border: 1.5px solid var(--ink);
+  background: var(--paper);
+  color: var(--ink);
+  box-shadow: 2px 2px 0 rgba(0, 0, 0, 0.35);
+  font-size: 10.5px;
   font-weight: 800;
   line-height: 1.08;
   letter-spacing: 0.01em;
-  color: var(--paper);
 }
 
 .book-chapter {
@@ -508,8 +560,8 @@ body {
   align-items: center;
   justify-content: space-between;
   gap: 4px;
-  margin: 6px -7px 0;
-  padding: 4px 7px;
+  margin: 6px -8px 0;
+  padding: 4px 8px;
   border-top: 2px solid var(--ink);
   background: var(--paper);
   color: var(--ink);
@@ -518,25 +570,25 @@ body {
   letter-spacing: 0.04em;
 }
 
-.book-status {
-  width: 7px;
-  height: 7px;
+.book-status-text {
   flex: none;
-  border: 1px solid var(--ink);
-  border-radius: 50%;
+  font-family: var(--font-jp), sans-serif;
+  font-size: 8px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
 }
 
 .book-pull {
   position: absolute;
-  top: 6px;
-  right: 6px;
+  top: 8px;
+  right: 11px;
   z-index: 2;
   display: grid;
   width: 18px;
   height: 18px;
   place-items: center;
   border: 1.5px solid var(--paper);
-  background: rgba(0, 0, 0, 0.28);
+  background: rgba(0, 0, 0, 0.3);
   color: var(--paper);
   font-family: var(--font-mono), monospace;
   font-size: 9px;
@@ -551,13 +603,13 @@ body {
 
 .ghost-book {
   display: flex;
-  width: 96px;
-  height: 228px;
+  width: 100px;
+  height: 280px;
   flex-direction: column;
   align-items: center;
   justify-content: center;
   gap: 8px;
-  border: 2px dashed var(--line-strong);
+  border: 3px dashed var(--line-strong);
   color: var(--muted);
   background: rgba(255, 255, 255, 0.02);
   transition: border-color 180ms ease, color 180ms ease;
@@ -571,9 +623,12 @@ body {
 .shelf-board {
   position: relative;
   z-index: 2;
-  height: 18px;
-  border-top: 3px solid #6b4a2f;
-  background: linear-gradient(180deg, #3a2419, #170d09);
+  height: 22px;
+  margin: 0 26px;
+  border-top: 4px solid #8a5a35;
+  background:
+    repeating-linear-gradient(90deg, rgba(0, 0, 0, 0.12) 0 2px, transparent 2px 12px),
+    linear-gradient(180deg, #4a2e1e, #170d09);
   box-shadow: 0 14px 28px rgba(0, 0, 0, 0.75);
 }
 
@@ -584,18 +639,34 @@ body {
   background: rgba(242, 234, 216, 0.1);
 }
 
+.shelf-skeleton-book {
+  height: 280px;
+}
+
 @media (max-width: 640px) {
+  .shelf-wood {
+    width: 16px;
+  }
   .shelf-row {
     min-height: 300px;
     gap: 8px;
-    padding: 12px 12px 0;
+    padding: 12px 28px 0;
+  }
+  .book {
+    height: 250px;
   }
   .book-title {
     font-size: 10px;
   }
   .ghost-book {
-    width: 84px;
-    height: 200px;
+    width: 88px;
+    height: 250px;
+  }
+  .shelf-board {
+    margin: 0 16px;
+  }
+  .shelf-skeleton-book {
+    height: 250px;
   }
 }
 

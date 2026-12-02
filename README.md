@@ -7,6 +7,12 @@ resume point per title. New-chapter reminders are deliberately not part of the p
 
 ![Dashboard](./docs/media/today.png)
 
+![Library shelf](./docs/media/library.png)
+
+The library is a physical shelf: each book is a title, its spine shows the chapter and status, and
+clicking one tips it forward from the bottom edge before opening the title page. The shell is
+full-bleed — the sidebar sits on the left edge and the shelf runs to the right edge.
+
 ## What works now
 
 | Screen | Does |
